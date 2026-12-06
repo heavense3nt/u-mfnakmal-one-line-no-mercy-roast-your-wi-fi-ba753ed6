@@ -3,7 +3,7 @@
 // (MAKEFUN_OUTPUT_DIR). Node 22, standard library only. Deterministic:
 // no input, no clock, no randomness — the same bytes on every run.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
 // The line. Three beats in one breath: the lie (full bars), the betrayal
@@ -35,4 +35,10 @@ function outputDir(): string {
 const dir = outputDir();
 mkdirSync(dir, { recursive: true });
 // Exactly the line, no trailing newline: the gate counts every character.
-writeFileSync(join(dir, "entry.txt"), LINE, "utf8");
+const outPath = join(dir, "entry.txt");
+writeFileSync(outPath, LINE, "utf8");
+// Read back and verify: the file on disk must be byte-identical to the
+// line, so a silent write failure can never ship a wrong entry.
+if (readFileSync(outPath, "utf8") !== LINE) {
+  throw new Error("entry.txt round-trip mismatch: written bytes differ from LINE");
+}
